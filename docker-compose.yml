@@ -33,7 +33,9 @@ services:
       - host.containers.internal:host-gateway
 
     environment:
-      UOS_SYSTEM_IP: ${UOS_SYSTEM_IP:?Please set UOS_SYSTEM_IP}
+      # Not enforced here so that "docker compose logs/stop/down" work without it.
+      # If it is empty, the entrypoint logs a warning and devices cannot inform.
+      UOS_SYSTEM_IP: ${UOS_SYSTEM_IP:-}
       TZ: ${TZ:-Europe/Berlin}
 
     volumes:

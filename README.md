@@ -57,7 +57,8 @@ ENGINE=podman UOS_SYSTEM_IP=192.168.1.10 ./run.sh
 | List data volumes | `docker volume ls --filter name=uos-` | `podman volume ls --filter name=uos-` |
 
 With Compose: `docker compose logs -f`, `docker compose stop`, `docker compose down`
-(`down` keeps the volumes; `down -v` **deletes** them).
+(`down` keeps the volumes; `down -v` **deletes** them). Always pass `UOS_SYSTEM_IP`
+to `docker compose up`; without it, devices get no reachable inform address.
 
 ## Configuration
 
