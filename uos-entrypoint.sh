@@ -4,6 +4,10 @@
 
 log() { echo "[uos-entrypoint] $*"; }
 
+# systemd reads $container to detect the container manager. Podman sets it
+# itself; Docker does not, so default to "docker".
+export container="${container:-docker}"
+
 mkdir -p /data /var/lib/unifi
 
 # --- Persistent device UUID (UniFi OS expects a v5 UUID) ------------------

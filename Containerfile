@@ -1,4 +1,4 @@
-# UniFi OS Server as a standalone Podman image.
+# UniFi OS Server as a standalone container image (Docker or Podman).
 #
 # Steps:
 #   1. Download the official Ubiquiti installer
@@ -95,8 +95,7 @@ LABEL org.opencontainers.image.title="UniFi OS Server" \
       org.opencontainers.image.version="${UOS_VERSION}" \
       org.opencontainers.image.description="UniFi OS Server, extracted from the official Ubiquiti installer"
 
-ENV container="podman" \
-    APP_VERSION="${UOS_VERSION}" \
+ENV APP_VERSION="${UOS_VERSION}" \
     APP_MODEL="UOSSERVER" \
     PRODUCT_NAME="UniFi OS Server"
 

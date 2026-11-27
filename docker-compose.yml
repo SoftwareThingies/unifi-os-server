@@ -1,0 +1,78 @@
+# Docker Compose setup for UniFi OS Server (alternative to run.sh).
+#
+#   ./build.sh                                # build the image first
+#   UOS_SYSTEM_IP=192.168.1.10 docker compose up -d
+#
+# UOS_SYSTEM_IP = IP/hostname at which your UniFi devices reach this machine.
+# Note: Compose also reads a .env file next to this file for ${...} values.
+# Only UOS_SYSTEM_IP and TZ are used here; nothing else is passed through.
+
+services:
+  unifi-os-server:
+    image: localhost/unifi-os-server:latest
+    container_name: unifi-os-server
+    hostname: unifi-os-server
+    restart: unless-stopped
+
+    # systemd as PID 1: writable cgroup tree and tmpfs mounts
+    cgroup: host
+    tmpfs:
+      - /run
+      - /run/lock
+      - /tmp
+      - /var/lib/journal
+      - /var/opt/unifi/tmp:size=64m
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    stop_signal: SIGRTMIN+3
+    stop_grace_period: 2m
+
+    extra_hosts:
+      - host.docker.internal:host-gateway
+      - host.containers.internal:host-gateway
+
+    environment:
+      UOS_SYSTEM_IP: ${UOS_SYSTEM_IP:?Please set UOS_SYSTEM_IP}
+      TZ: ${TZ:-Europe/Berlin}
+
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+      - uos-persistent:/persistent
+      - uos-data:/data
+      - uos-srv:/srv
+      - uos-log:/var/log
+      - uos-unifi:/var/lib/unifi
+      - uos-mongodb:/var/lib/mongodb
+      - uos-rabbitmq-ssl:/etc/rabbitmq/ssl
+
+    ports:
+      - "11443:443"          # Web UI
+      - "8080:8080"          # Device inform (required)
+      - "3478:3478/udp"      # STUN (required)
+      - "10003:10003/udp"    # Device discovery (L2 only)
+      - "8443:8443"
+      - "8444:8444"
+      - "6789:6789"
+      - "8880-8882:8880-8882"
+      - "5671:5671"          # AMQPS (RabbitMQ)
+      - "9543:9543"          # Identity Hub
+      - "28082:28082"
+      - "5514:5514/udp"      # Remote syslog
+
+# Named so they match the volumes created by run.sh
+volumes:
+  uos-persistent:
+    name: uos-persistent
+  uos-data:
+    name: uos-data
+  uos-srv:
+    name: uos-srv
+  uos-log:
+    name: uos-log
+  uos-unifi:
+    name: uos-unifi
+  uos-mongodb:
+    name: uos-mongodb
+  uos-rabbitmq-ssl:
+    name: uos-rabbitmq-ssl
