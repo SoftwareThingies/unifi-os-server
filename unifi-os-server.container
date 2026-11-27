@@ -1,0 +1,53 @@
+# Podman-Quadlet für Linux-Hosts (systemd-Autostart).
+# Ablegen unter:
+#   rootless: ~/.config/containers/systemd/unifi-os-server.container
+#   rootful:  /etc/containers/systemd/unifi-os-server.container
+# Dann: systemctl [--user] daemon-reload && systemctl [--user] start unifi-os-server
+
+[Unit]
+Description=UniFi OS Server
+Wants=network-online.target
+After=network-online.target
+
+[Container]
+Image=localhost/unifi-os-server:latest
+ContainerName=unifi-os-server
+HostName=unifi-os-server
+RunInit=no
+AddCapability=NET_ADMIN NET_RAW
+PodmanArgs=--systemd=always
+Tmpfs=/var/lib/journal
+Tmpfs=/var/opt/unifi/tmp:size=64m
+AddHost=host.containers.internal:host-gateway
+
+# Anpassen: IP, unter der die Geräte den Server erreichen
+Environment=UOS_SYSTEM_IP=192.168.1.10
+Environment=TZ=Europe/Berlin
+
+Volume=uos-persistent:/persistent
+Volume=uos-data:/data
+Volume=uos-srv:/srv
+Volume=uos-log:/var/log
+Volume=uos-unifi:/var/lib/unifi
+Volume=uos-mongodb:/var/lib/mongodb
+Volume=uos-rabbitmq-ssl:/etc/rabbitmq/ssl
+
+PublishPort=11443:443
+PublishPort=8080:8080
+PublishPort=8443:8443
+PublishPort=8444:8444
+PublishPort=6789:6789
+PublishPort=5671:5671
+PublishPort=9543:9543
+PublishPort=28082:28082
+PublishPort=3478:3478/udp
+PublishPort=5514:5514/udp
+PublishPort=10003:10003/udp
+PublishPort=8880-8882:8880-8882
+
+[Service]
+Restart=always
+TimeoutStartSec=900
+
+[Install]
+WantedBy=default.target
