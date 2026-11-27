@@ -1,8 +1,8 @@
-# Podman-Quadlet für Linux-Hosts (systemd-Autostart).
-# Ablegen unter:
+# Podman Quadlet for Linux hosts (systemd autostart).
+# Place it at:
 #   rootless: ~/.config/containers/systemd/unifi-os-server.container
 #   rootful:  /etc/containers/systemd/unifi-os-server.container
-# Dann: systemctl [--user] daemon-reload && systemctl [--user] start unifi-os-server
+# Then: systemctl [--user] daemon-reload && systemctl [--user] start unifi-os-server
 
 [Unit]
 Description=UniFi OS Server
@@ -20,7 +20,7 @@ Tmpfs=/var/lib/journal
 Tmpfs=/var/opt/unifi/tmp:size=64m
 AddHost=host.containers.internal:host-gateway
 
-# Anpassen: IP, unter der die Geräte den Server erreichen
+# Adjust: IP at which your devices reach the server
 Environment=UOS_SYSTEM_IP=192.168.1.10
 Environment=TZ=Europe/Berlin
 

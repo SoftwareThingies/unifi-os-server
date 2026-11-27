@@ -425,5 +425,5 @@ FodyWeavers.xsd
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
 
-# Zugangsdaten – niemals committen
+# Credentials – never commit
 .env

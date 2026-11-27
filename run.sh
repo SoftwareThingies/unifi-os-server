@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
-# Startet UniFi OS Server mit Podman.
+# Starts UniFi OS Server with Podman.
 #
 #   UOS_SYSTEM_IP=192.168.1.10 ./run.sh
 #
-# UOS_SYSTEM_IP = IP/Hostname, unter der deine UniFi-Geräte diesen Rechner
-# erreichen (Inform-Adresse). Auf dem Mac: die LAN-IP des Macs.
+# UOS_SYSTEM_IP = IP/hostname at which your UniFi devices reach this machine
+# (inform address). On a Mac: the Mac's LAN IP.
 set -euo pipefail
 
 IMAGE="${IMAGE:-localhost/unifi-os-server:latest}"
 NAME="${NAME:-unifi-os-server}"
 
 if [ -z "${UOS_SYSTEM_IP:-}" ]; then
-    # Versuch einer automatischen Erkennung (macOS / Linux)
+    # Try to detect it automatically (macOS / Linux)
     UOS_SYSTEM_IP=$(ipconfig getifaddr en0 2>/dev/null || hostname -I 2>/dev/null | awk '{print $1}' || true)
-    [ -n "$UOS_SYSTEM_IP" ] || { echo "Bitte UOS_SYSTEM_IP setzen" >&2; exit 1; }
-    echo "UOS_SYSTEM_IP automatisch erkannt: $UOS_SYSTEM_IP"
+    [ -n "$UOS_SYSTEM_IP" ] || { echo "Please set UOS_SYSTEM_IP" >&2; exit 1; }
+    echo "UOS_SYSTEM_IP detected automatically: $UOS_SYSTEM_IP"
 fi
 
 podman rm -f "$NAME" >/dev/null 2>&1 || true
@@ -53,6 +53,6 @@ podman run -d \
     "$IMAGE"
 
 echo
-echo "Container läuft. Erster Start dauert einige Minuten."
-echo "Logs:   podman logs -f $NAME   bzw.  podman exec -it $NAME journalctl -f"
-echo "Web-UI: https://localhost:11443"
+echo "Container is running. The first start takes a few minutes."
+echo "Logs:   podman logs -f $NAME   or  podman exec -it $NAME journalctl -f"
+echo "Web UI: https://localhost:11443"
